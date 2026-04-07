@@ -1,4 +1,4 @@
-package ba.etfrma.bookish
+package ba.etfrma.bookish.model
 
 data class Book(
     val title: String,

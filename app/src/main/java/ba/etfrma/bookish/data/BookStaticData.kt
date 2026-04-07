@@ -1,5 +1,6 @@
-package ba.etfrma.bookish
+package ba.etfrma.bookish.data
 
+import ba.etfrma.bookish.model.Book
 
 object BookStaticData {
 
