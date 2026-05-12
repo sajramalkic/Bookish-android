@@ -1,10 +1,5 @@
-package ba.etfrma.bookish.ui.theme.screens
-import android.app.SearchManager
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+package ba.etfrma.bookish.ui.screens
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,122 +9,80 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ba.etfrma.bookish.R
 import ba.etfrma.bookish.model.Book
 import ba.etfrma.bookish.repositories.BookRepository
 import coil.compose.AsyncImage
-import coil.request.ImageRequest
+import kotlinx.coroutines.launch
 
 @Composable
 fun BookDetailsScreen(id: String, onBack: () -> Unit) {
     val context = LocalContext.current
+    val repository = remember { BookRepository(context) }
     var book by remember { mutableStateOf<Book?>(null) }
     var isLoading by remember { mutableStateOf(true) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(id) {
         isLoading = true
-        book = BookRepository.getBookById(id)
+        book = repository.getBookByIdDatabase(id)
         isLoading = false
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            } else {
+                book?.let {
+                    AsyncImage(
+                        model = it.book.thumbnail,
+                        contentDescription = "Book cover",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .height(200.dp)
+                            .fillMaxWidth()
+                    )
 
-    ) {
-        if (isLoading) {
-            CircularProgressIndicator()
-        } else {
-            book?.let {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(it.thumbnail)
-                        .crossfade(true)
-                        .build(),
-                    placeholder = painterResource(R.drawable.books),
-                    error = painterResource(R.drawable.books),
-                    contentDescription = "Book cover",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .height(200.dp)
-                        .fillMaxWidth()
-                )
-                Text(
-                    text = it.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            try {
-                                val query = "${it.title} ${it.authors.joinToString(" ")}"
-                                val intent = Intent(Intent.ACTION_WEB_SEARCH).apply {
-                                    putExtra(SearchManager.QUERY, query)
-                                }
-                                context.startActivity(intent)
-                            } catch (e: ActivityNotFoundException) {
-                                e.printStackTrace()
-                            }
-                        },
-                    textAlign = TextAlign.Center
-                )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(it.book.title, style = MaterialTheme.typography.headlineSmall)
+                    Text("Authors: ${it.authors.joinToString { a -> a.name }}")
+                    Text("Publisher: ${it.book.publisher}")
+                    Text("Categories: ${it.categories.joinToString { c -> c.name }}")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(it.book.description)
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    "Authors: ${it.authors.joinToString(", ")}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text("Publisher: ${it.publisher}", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    "Categories: ${it.categories.joinToString(", ")}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Text(
-                    text = it.infoLink,
-                    color = Color.Blue,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.clickable {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(it.infoLink))
-                            context.startActivity(intent)
-                        } catch (e: ActivityNotFoundException) {
-                            e.printStackTrace()
+                    Button(onClick = {
+                        scope.launch {
+                            repository.deleteFromLocal(it)
+                            snackbarHostState.showSnackbar("Book was removed from database.")
+                            onBack()
                         }
+                    }) {
+                        Text("Remove from database")
                     }
-                )
 
-                Text(
-                    text = it.description,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.clickable {
-                        try {
-                            val intent = Intent().apply {
-                                action = Intent.ACTION_SEND
-                                putExtra(Intent.EXTRA_TEXT, it.description)
-                                type = "text/plain"
-                            }
-                            context.startActivity(Intent.createChooser(intent, "Share via"))
-                        } catch (e: ActivityNotFoundException) {
-                            e.printStackTrace()
-                        }
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Button(onClick = onBack) {
+                        Text("Back")
                     }
-                )
-            } ?: Text("GreÅ¡ka: Knjiga nije pronaÄ‘ena.")
-
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = { onBack() }) {
-            Text("Back")
+                } ?: Text("Book was not found")
+            }
         }
     }
 }

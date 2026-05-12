@@ -1,6 +1,9 @@
 package ba.etfrma.bookish.dto
 
+import ba.etfrma.bookish.model.Author
 import ba.etfrma.bookish.model.Book
+import ba.etfrma.bookish.model.BookEntity
+import ba.etfrma.bookish.model.Category
 import com.google.gson.annotations.SerializedName
 
 data class BookResponse(
@@ -27,14 +30,23 @@ data class ImageLinks(
 )
 
 fun BookItem.toBook(): Book {
-    return Book(
+    val volumeInfo = this.volumeInfo
+
+    val bookEntity = BookEntity(
         id = this.id,
         title = volumeInfo.title ?: "N/A",
-        authors = volumeInfo.authors ?: listOf("Unknown"),
         publisher = volumeInfo.publisher ?: "Unknown",
-        categories = volumeInfo.categories ?: listOf("Uncategorized"),
         infoLink = volumeInfo.infoLink ?: "",
         description = volumeInfo.description ?: "No description",
         thumbnail = volumeInfo.imageLinks?.thumbnail ?: ""
+    )
+
+    val authors = volumeInfo.authors?.map { name -> Author(name = name) } ?: listOf(Author(name = "Unknown"))
+    val categories = volumeInfo.categories?.map { name -> Category(name = name) } ?: listOf()
+
+    return Book(
+        book = bookEntity,
+        authors = authors,
+        categories = categories
     )
 }

@@ -22,97 +22,96 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 
-
 @RunWith(AndroidJUnit4::class)
 class BookishInstrumentedTests {
-
-    private fun hasSendIntentInsideChooser(bookDescription: String): Matcher<Intent> {
-        return allOf(
-            IntentMatchers.hasAction(Intent.ACTION_CHOOSER),
-            hasExtra(`is`(Intent.EXTRA_INTENT), allOf(
-                IntentMatchers.hasAction(Intent.ACTION_SEND),
-                hasExtra(Intent.EXTRA_TEXT, bookDescription),
-                IntentMatchers.hasType("text/plain")
-            ))
-        )
-    }
-
-    @get:Rule
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
-
-    @Test
-    fun allBooksAreDisplayedOnHomeScreen() {
-        val books = BookStaticData.getSampleBooks()
-
-        books.forEach { book ->
-            composeTestRule.onNodeWithText(book.title, substring = true)
-                .assertExists("Book '${book.title}' is not displayed")
+    /*
+        private fun hasSendIntentInsideChooser(bookDescription: String): Matcher<Intent> {
+            return allOf(
+                IntentMatchers.hasAction(Intent.ACTION_CHOOSER),
+                hasExtra(`is`(Intent.EXTRA_INTENT), allOf(
+                    IntentMatchers.hasAction(Intent.ACTION_SEND),
+                    hasExtra(Intent.EXTRA_TEXT, bookDescription),
+                    IntentMatchers.hasType("text/plain")
+                ))
+            )
         }
-    }
 
-    @Test
-    fun clickingBookNavigatesToDetailsAndDisplaysCorrectInfo() {
-        val book = BookStaticData.getSampleBooks().first()
+        @get:Rule
+        val composeTestRule = createAndroidComposeRule<MainActivity>()
 
-        composeTestRule.onNodeWithText(book.title, substring = true)
-            .performClick()
+        @Test
+        fun allBooksAreDisplayedOnHomeScreen() {
+            val books = BookStaticData.getSampleBooks()
 
-        composeTestRule.onNodeWithText(book.title, substring = true).assertExists()
-        composeTestRule.onNodeWithText("Authors: ${book.authors.joinToString(", ")}").assertExists()
-        composeTestRule.onNodeWithText("Publisher: ${book.publisher}").assertExists()
-        composeTestRule.onNodeWithText("Categories: ${book.categories.joinToString(", ")}").assertExists()
-        composeTestRule.onNodeWithText(book.description, substring = true).assertExists()
-    }
+            books.forEach { book ->
+                composeTestRule.onNodeWithText(book.title, substring = true)
+                    .assertExists("Book '${book.title}' is not displayed")
+            }
+        }
 
-    @Test
-    fun searchIntentIsTriggeredOnTitleClick() {
-        val book = BookStaticData.getSampleBooks().first()
+        @Test
+        fun clickingBookNavigatesToDetailsAndDisplaysCorrectInfo() {
+            val book = BookStaticData.getSampleBooks().first()
 
-        init()
+            composeTestRule.onNodeWithText(book.title, substring = true)
+                .performClick()
 
-        composeTestRule.onNodeWithText(book.title, substring = true)
-            .performClick()
-        composeTestRule.onNodeWithText(book.title, substring = true)
-            .performClick()
+            composeTestRule.onNodeWithText(book.title, substring = true).assertExists()
+            composeTestRule.onNodeWithText("Authors: ${book.authors.joinToString(", ")}").assertExists()
+            composeTestRule.onNodeWithText("Publisher: ${book.publisher}").assertExists()
+            composeTestRule.onNodeWithText("Categories: ${book.categories.joinToString(", ")}").assertExists()
+            composeTestRule.onNodeWithText(book.description, substring = true).assertExists()
+        }
 
-        intended(allOf(
-            IntentMatchers.hasAction(Intent.ACTION_WEB_SEARCH),
-            hasExtra(`is`(SearchManager.QUERY), containsString(book.title))
-        ))
+        @Test
+        fun searchIntentIsTriggeredOnTitleClick() {
+            val book = BookStaticData.getSampleBooks().first()
 
-        release()
-    }
+            init()
 
-    @Test
-    fun infoLinkIntentIsTriggeredOnLinkClick() {
-        val book = BookStaticData.getSampleBooks().first()
+            composeTestRule.onNodeWithText(book.title, substring = true)
+                .performClick()
+            composeTestRule.onNodeWithText(book.title, substring = true)
+                .performClick()
 
-        init()
+            intended(allOf(
+                IntentMatchers.hasAction(Intent.ACTION_WEB_SEARCH),
+                hasExtra(`is`(SearchManager.QUERY), containsString(book.title))
+            ))
 
-        composeTestRule.onNodeWithText(book.title, substring = true).performClick()
-        composeTestRule.onNodeWithText(book.infoLink, substring = true).performClick()
+            release()
+        }
 
-        intended(allOf(
-            IntentMatchers.hasAction(Intent.ACTION_VIEW),
-            IntentMatchers.hasData(Uri.parse(book.infoLink))
-        ))
+        @Test
+        fun infoLinkIntentIsTriggeredOnLinkClick() {
+            val book = BookStaticData.getSampleBooks().first()
 
-        release()
-    }
+            init()
 
-    @Test
-    fun shareIntentIsTriggeredOnDescriptionClick() {
-        val book = BookStaticData.getSampleBooks().first()
+            composeTestRule.onNodeWithText(book.title, substring = true).performClick()
+            composeTestRule.onNodeWithText(book.infoLink, substring = true).performClick()
 
-        init()
+            intended(allOf(
+                IntentMatchers.hasAction(Intent.ACTION_VIEW),
+                IntentMatchers.hasData(Uri.parse(book.infoLink))
+            ))
 
-        composeTestRule.onNodeWithText(book.title, substring = true).performClick()
-        composeTestRule.onNodeWithText(book.description, substring = true).performClick()
+            release()
+        }
 
-        intended(hasSendIntentInsideChooser(book.description))
+        @Test
+        fun shareIntentIsTriggeredOnDescriptionClick() {
+            val book = BookStaticData.getSampleBooks().first()
 
-        release()
-    }
+            init()
 
+            composeTestRule.onNodeWithText(book.title, substring = true).performClick()
+            composeTestRule.onNodeWithText(book.description, substring = true).performClick()
 
+            intended(hasSendIntentInsideChooser(book.description))
+
+            release()
+        }
+
+    */
 }

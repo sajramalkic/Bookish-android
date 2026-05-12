@@ -1,10 +1,12 @@
-package ba.etfrma.bookish.ui.theme.screens
+package ba.etfrma.bookish.ui.screens
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import ba.etfrma.bookish.data.BookStaticData
@@ -15,64 +17,92 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(navController: NavController, initialSearch: String = "") {
-    val booksList = remember { mutableStateListOf<Book>() } // lista knjiga koju UI posmatra
-    var searchQuery by remember { mutableStateOf(initialSearch) } // trenutno uneseni tekst
-    var isLoading by remember { mutableStateOf(false) } // indikator uÄitavanja
-    val scope = rememberCoroutineScope() // korutinski scope za pokretanje mreÅ¾nih poziva
+    val context = LocalContext.current
+    val repository = remember { BookRepository(context) }
+    val booksList = remember { mutableStateListOf<Book>() }
+    var searchQuery by remember { mutableStateOf(initialSearch) }
+    var isLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     // Ako postoji poÄetni tekst (npr. iz intent-a), odmah pokreni pretragu
     LaunchedEffect(initialSearch) {
-        if (initialSearch.isNotBlank()) {
+        if (initialSearch.isBlank()) {
             isLoading = true
-            val result = BookRepository.searchBooks(initialSearch)
+            val localBooks = repository.getLocalBooks()
             booksList.clear()
-            booksList.addAll(result)
+            booksList.addAll(localBooks)
+            isLoading = false
+            if (localBooks.isEmpty()) {
+                snackbarHostState.showSnackbar("There are no local books.")
+            }
+        }
+        else{
+            isLoading = true
+            val books = repository.searchBooks(initialSearch)
+            booksList.clear()
+            booksList.addAll(books)
             isLoading = false
         }
     }
-
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp)) {
-
-        // UI dio za unos pretrage
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .padding(innerPadding)
         ) {
-            TextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                label = { Text("Search by title") },
-                modifier = Modifier.weight(1f)
-            )
-            Button(onClick = {
-                if (searchQuery.isNotBlank()) {
-                    isLoading = true
-                    booksList.clear()
+            // UI dio za unos pretrage
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = { Text("Search by title") },
+                    modifier = Modifier.weight(1f)
+                )
+                Button(onClick = {
                     scope.launch {
-                        val result = BookRepository.searchBooks(searchQuery)
-                        booksList.addAll(result)
+                        isLoading = true
+                        booksList.clear()
+                        if (searchQuery.isBlank()) {
+                            val local = repository.getLocalBooks()
+                            booksList.addAll(local)
+                            if (local.isEmpty()) {
+                                snackbarHostState.showSnackbar("There are no local books.")
+                            }
+                        } else {
+                            booksList.addAll(repository.searchBooks(searchQuery))
+                        }
                         isLoading = false
                     }
+                }) {
+                    Text("Search")
                 }
-            }) {
-                Text("Search")
             }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
 
-        // Prikaz loading indikatora
-        if (isLoading) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-        }
-
-        // Prikaz rezultata
-        LazyVerticalGrid(columns = GridCells.Fixed(2)) {
-            items(booksList) { book ->
-                BookCard(book = book) {
-                    navController.navigate("details/${book.id}")
+            // Prikaz rezultata
+            LazyVerticalGrid(columns = GridCells.Fixed(2)) {
+                items(booksList) { book ->
+                    BookCard(book = book) {
+                        scope.launch {
+                            val localBook = repository.getBookByIdDatabase(book.book.id)
+                            if (localBook == null) {
+                                repository.saveToLocal(book)
+                                snackbarHostState.showSnackbar("The book is saved to database.")
+                            }
+                            navController.navigate("details/${book.book.id}")
+                        }
+                    }
                 }
             }
         }

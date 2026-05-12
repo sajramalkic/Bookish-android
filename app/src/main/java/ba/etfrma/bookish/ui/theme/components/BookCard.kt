@@ -1,4 +1,6 @@
 package ba.etfrma.bookish.ui.theme.components
+
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -30,7 +32,7 @@ fun BookCard(book: Book, onClick: () -> Unit) {
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(book.thumbnail)
+                    .data(book.book.thumbnail)
                     .crossfade(true)
                     .build(),
                 placeholder = painterResource(R.drawable.books),
@@ -43,13 +45,13 @@ fun BookCard(book: Book, onClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = book.title,
+                text = book.book.title,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = book.authors.joinToString(", "),
+                text = book.authors.joinToString { a -> a.name },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary
             )
