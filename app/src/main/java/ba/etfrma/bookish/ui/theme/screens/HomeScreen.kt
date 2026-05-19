@@ -1,5 +1,6 @@
-package ba.etfrma.bookish.ui.screens
+package ba.etfrma.bookish.ui.theme.screens
 
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.*
@@ -25,14 +26,16 @@ fun HomeScreen(navController: NavController, initialSearch: String = "") {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Ako postoji poÄetni tekst (npr. iz intent-a), odmah pokreni pretragu
+
+
     LaunchedEffect(initialSearch) {
         if (initialSearch.isBlank()) {
             isLoading = true
-            val localBooks = repository.getLocalBooks()
+            val localBooks = repository.loadBooksFromContentProvider(context)
             booksList.clear()
             booksList.addAll(localBooks)
             isLoading = false
+
             if (localBooks.isEmpty()) {
                 snackbarHostState.showSnackbar("There are no local books.")
             }
@@ -45,6 +48,7 @@ fun HomeScreen(navController: NavController, initialSearch: String = "") {
             isLoading = false
         }
     }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -54,6 +58,7 @@ fun HomeScreen(navController: NavController, initialSearch: String = "") {
                 .padding(16.dp)
                 .padding(innerPadding)
         ) {
+
             // UI dio za unos pretrage
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -70,7 +75,7 @@ fun HomeScreen(navController: NavController, initialSearch: String = "") {
                         isLoading = true
                         booksList.clear()
                         if (searchQuery.isBlank()) {
-                            val local = repository.getLocalBooks()
+                            val local = repository.loadBooksFromContentProvider(context)
                             booksList.addAll(local)
                             if (local.isEmpty()) {
                                 snackbarHostState.showSnackbar("There are no local books.")
@@ -86,6 +91,8 @@ fun HomeScreen(navController: NavController, initialSearch: String = "") {
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            // Prikaz loading indikatora
             if (isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
             }
@@ -95,9 +102,9 @@ fun HomeScreen(navController: NavController, initialSearch: String = "") {
                 items(booksList) { book ->
                     BookCard(book = book) {
                         scope.launch {
-                            val localBook = repository.getBookByIdDatabase(book.book.id)
+                            val localBook = repository.getBookByIdFromProvider(book.book.id,context)
                             if (localBook == null) {
-                                repository.saveToLocal(book)
+                                repository.saveToProvider(book,context)
                                 snackbarHostState.showSnackbar("The book is saved to database.")
                             }
                             navController.navigate("details/${book.book.id}")

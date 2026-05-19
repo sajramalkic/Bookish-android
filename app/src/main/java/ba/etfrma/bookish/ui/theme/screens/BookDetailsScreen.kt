@@ -1,4 +1,4 @@
-package ba.etfrma.bookish.ui.screens
+package ba.etfrma.bookish.ui.theme.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -32,7 +32,7 @@ fun BookDetailsScreen(id: String, onBack: () -> Unit) {
 
     LaunchedEffect(id) {
         isLoading = true
-        book = repository.getBookByIdDatabase(id)
+        book = repository.getBookByIdFromProvider(id,context)
         isLoading = false
     }
 
@@ -68,7 +68,7 @@ fun BookDetailsScreen(id: String, onBack: () -> Unit) {
 
                     Button(onClick = {
                         scope.launch {
-                            repository.deleteFromLocal(it)
+                            repository.deleteFromProvider(it,context)
                             snackbarHostState.showSnackbar("Book was removed from database.")
                             onBack()
                         }
