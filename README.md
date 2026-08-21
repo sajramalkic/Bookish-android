@@ -57,21 +57,11 @@ This structure keeps the user interface independent from data retrieval and make
 * Internet connection for retrieving book data
 * Google Books API access, if required by the current project configuration
 
-### Setup
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/sajramalkic/bookish-android.git
-```
-
-2. Open the project in Android Studio.
-3. Allow Gradle to synchronize the project and download its dependencies.
-4. Configure the Google Books API key if the project requires one.
-5. Select an emulator or a connected Android device.
-6. Run the application.
-
-API keys and other sensitive configuration values should be stored locally and must not be committed to the repository.
+<p align="center">
+  <img src="docs/s1.png" width="30%" alt="Bookish ekran 1">
+  <img src="docs/s2.png" width="30%" alt="Bookish ekran 2">
+  <img src="docs/s3.png" width="30%" alt="Bookish ekran 3">
+</p>
 
 ## Author
 
