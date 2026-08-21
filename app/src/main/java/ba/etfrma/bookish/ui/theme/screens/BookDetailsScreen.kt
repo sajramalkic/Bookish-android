@@ -32,7 +32,14 @@ fun BookDetailsScreen(id: String, onBack: () -> Unit) {
 
     LaunchedEffect(id) {
         isLoading = true
-        book = repository.getBookByIdFromProvider(id,context)
+        book = null
+
+        book =
+            repository.getBookByIdFromProvider(
+                id = id,
+                context = context
+            ) ?: repository.getBookById(id)
+
         isLoading = false
     }
 
