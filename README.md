@@ -2,8 +2,6 @@
 
 Bookish is an Android application for discovering books and viewing essential information about them in a simple mobile interface. Users can search for books, browse the results through a visual grid and open a dedicated details screen for additional information.
 
-The application was developed incrementally through laboratory exercises as part of the **Mobile Application Development** course at the Faculty of Electrical Engineering, University of Sarajevo.
-
 ## Features
 
 * Search for books by title
