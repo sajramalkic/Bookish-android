@@ -10,11 +10,13 @@ interface GoogleBooksApi {
 
     @GET("volumes")
     suspend fun searchBooks(
-        @Query("q") query: String
+        @Query("q") query: String,
+        @Query("key") apiKey: String
     ): BookResponse
 
     @GET("volumes/{id}")
     suspend fun getBookById(
-        @Path("id") id: String
+        @Path("id") id: String,
+        @Query("key") apiKey: String
     ): BookItem
 }

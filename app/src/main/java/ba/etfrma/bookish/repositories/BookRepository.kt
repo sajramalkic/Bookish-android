@@ -16,6 +16,10 @@ import ba.etfrma.bookish.model.Category
 import ba.etfrma.bookish.provider.BookContentProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import android.util.Log
+import ba.etfrma.bookish.BuildConfig
+import java.io.IOException
+import retrofit2.HttpException
 
 class BookRepository(context: Context){
     private val api = RetrofitInstance.api
@@ -24,14 +28,71 @@ class BookRepository(context: Context){
         AppDatabase.getDatabase(context).bookDao()
     }
 
-    suspend fun searchBooks(query: String): List<Book> = withContext(Dispatchers.IO) {
-        val response = api.searchBooks(query)
-        response.items.map { it.toBook() }.take(10)
-    }
+    suspend fun searchBooks(
+        query: String
+    ): List<Book> = withContext(Dispatchers.IO) {
+        if (query.isBlank()) {
+            return@withContext emptyList()
+        }
 
-    suspend fun getBookById(id: String): Book? = withContext(Dispatchers.IO) {
-        val response = api.getBookById(id)
-        response.toBook()
+        try {
+            val response =
+                api.searchBooks(
+                    query = query.trim(),
+                    apiKey =
+                        BuildConfig.GOOGLE_BOOKS_API_KEY
+                )
+
+            response.items
+                .map { it.toBook() }
+                .take(10)
+        } catch (exception: HttpException) {
+            Log.e(
+                "BookRepository",
+                "Google Books HTTP ${exception.code()}",
+                exception
+            )
+
+            emptyList()
+        } catch (exception: IOException) {
+            Log.e(
+                "BookRepository",
+                "Greška internetske veze",
+                exception
+            )
+
+            emptyList()
+        }
+    }
+    suspend fun getBookById(
+        id: String
+    ): Book? = withContext(Dispatchers.IO) {
+        try {
+            val response =
+                api.getBookById(
+                    id = id,
+                    apiKey =
+                        BuildConfig.GOOGLE_BOOKS_API_KEY
+                )
+
+            response.toBook()
+        } catch (exception: HttpException) {
+            Log.e(
+                "BookRepository",
+                "Google Books HTTP ${exception.code()}",
+                exception
+            )
+
+            null
+        } catch (exception: IOException) {
+            Log.e(
+                "BookRepository",
+                "Greška internetske veze",
+                exception
+            )
+
+            null
+        }
     }
 
     suspend fun getBookByIdDatabase(id: String): Book? = withContext(Dispatchers.IO) {

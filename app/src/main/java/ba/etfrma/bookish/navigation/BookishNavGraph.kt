@@ -1,25 +1,53 @@
 package ba.etfrma.bookish.navigation
 
-import androidx.compose.material3.Text
+import android.net.Uri
 import androidx.compose.runtime.Composable
-import androidx.navigation.*
-import androidx.navigation.compose.*
-import ba.etfrma.bookish.data.BookStaticData
-import ba.etfrma.bookish.model.Book
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import ba.etfrma.bookish.ui.theme.screens.BookDetailsScreen
 import ba.etfrma.bookish.ui.theme.screens.HomeScreen
 
 @Composable
-fun BookishNavGraph(startText: String? = null) {
-    val navController = rememberNavController()
+fun BookishNavGraph(
+    startText: String? = null
+) {
+    val navController =
+        rememberNavController()
 
-    NavHost(navController = navController, startDestination = "home") {
+    NavHost(
+        navController = navController,
+        startDestination = "home"
+    ) {
         composable("home") {
-            HomeScreen(navController, initialSearch = startText ?: "")
+            HomeScreen(
+                navController = navController,
+                initialSearch = startText.orEmpty()
+            )
         }
-        composable("details/{id}") { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            BookDetailsScreen(id = id, onBack = { navController.popBackStack() })
+
+        composable(
+            route = "details/{id}",
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            val id =
+                backStackEntry.arguments
+                    ?.getString("id")
+                    ?.let(Uri::decode)
+                    .orEmpty()
+
+            BookDetailsScreen(
+                id = id,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

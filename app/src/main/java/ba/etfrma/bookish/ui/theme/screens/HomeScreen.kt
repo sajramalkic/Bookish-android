@@ -98,18 +98,44 @@ fun HomeScreen(navController: NavController, initialSearch: String = "") {
             }
 
             // Prikaz rezultata
-            LazyVerticalGrid(columns = GridCells.Fixed(2)) {
-                items(booksList) { book ->
-                    BookCard(book = book) {
-                        scope.launch {
-                            val localBook = repository.getBookByIdFromProvider(book.book.id,context)
-                            if (localBook == null) {
-                                repository.saveToProvider(book,context)
-                                snackbarHostState.showSnackbar("The book is saved to database.")
-                            }
-                            navController.navigate("details/${book.book.id}")
-                        }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2)
+            ) {
+                items(
+                    items = booksList,
+                    key = { book ->
+                        book.book.id
                     }
+                ) { book ->
+                    BookCard(
+                        book = book,
+                        onClick = {
+                            scope.launch {
+                                val localBook =
+                                    repository.getBookByIdFromProvider(
+                                        book.book.id,
+                                        context
+                                    )
+
+                                if (localBook == null) {
+                                    repository.saveToProvider(
+                                        book,
+                                        context
+                                    )
+
+                                    snackbarHostState.showSnackbar(
+                                        "The book is saved to database."
+                                    )
+                                }
+
+                                navController.navigate(
+                                    "details/${
+                                        Uri.encode(book.book.id)
+                                    }"
+                                )
+                            }
+                        }
+                    )
                 }
             }
         }
